@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Vocabulary Quest - Minigame Học Tiếng Anh</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --primary-dark: #5A4AD1;
+            --secondary: #00CEC9;
+            --accent: #FFD166;
+            --success: #00B894;
+            --danger: #FF7675;
+            --bg-gradient: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            --card-bg: #FFFFFF;
+            --text-color: #2D3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Top Bar: Điểm số & Mạng */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: #F8F9FA;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .score-val { color: var(--primary); font-size: 22px; }
+        .lives-val { color: var(--danger); font-size: 20px; }
+
+        /* Selector Chế độ chơi */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            background: #F1F2F6;
+            border: 2px solid transparent;
+            padding: 10px 5px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text-color);
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-btn.active {
+            background: #EFEAFF;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Thẻ câu hỏi */
+        .card {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            border-radius: 20px;
+            padding: 35px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(9, 132, 227, 0.3);
+        }
+
+        .card .hint-category {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .card .main-prompt {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .card .audio-btn {
+            background: rgba(255,255,255,0.25);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            margin-top: 5px;
+        }
+
+        .card .audio-btn:hover {
+            background: rgba(255,255,255,0.4);
+            transform: scale(1.1);
+        }
+
+        /* Khu vực trả lời trắc nghiệm */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .opt-btn {
+            background: #F8F9FA;
+            border: 2px solid #E9ECEF;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .opt-btn:hover {
+            background: #EFEAFF;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Khu vực phát âm (Nói) */
+        .speak-zone {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .mic-btn {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
+            transition: all 0.3s;
+        }
+
+        .mic-btn.listening {
+            background: var(--danger);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 118, 117, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 118, 117, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 118, 117, 0); }
+        }
+
+        /* Thông báo kết quả */
+        .feedback {
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            min-height: 30px;
+            margin-bottom: 15px;
+        }
+
+        /* Màn hình Game Over / Victory */
+        .game-over-screen {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 10;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .game-over-screen h2 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 38px;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .restart-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .restart-btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="badge"><i class="fa-solid fa-trophy" style="color: var(--accent);"></i> Điểm: <span class="score-val" id="score">0</span></div>
+        <div class="badge"><i class="fa-solid fa-heart" style="color: var(--danger);"></i> <span class="lives-val" id="lives">❤️❤️❤️</span></div>
+    </div>
+
+    <!-- Chọn chế độ chơi -->
+    <div class="mode-selector">
+        <button class="mode-btn active" id="btnMode1" onclick="switchMode(1)">
+            <i class="fa-solid fa-language fa-lg"></i>
+            Dịch Từ
+        </button>
+        <button class="mode-btn" id="btnMode2" onclick="switchMode(2)">
+            <i class="fa-solid fa-ear-listen fa-lg"></i>
+            Nghe Chọn
+        </button>
+        <button class="mode-btn" id="btnMode3" onclick="switchMode(3)">
+            <i class="fa-solid fa-microphone fa-lg"></i>
+            Phát Âm
+        </button>
+    </div>
+
+    <!-- Khung Câu Hỏi -->
+    <div class="card">
+        <div class="hint-category" id="categoryHint">Chủ đề: Động vật</div>
+        <div class="main-prompt" id="promptText">Apple</div>
+        <button class="audio-btn" id="speakBtn" onclick="playAudio()"><i class="fa-solid fa-volume-high"></i></button>
+    </div>
+
+    <!-- Đáp án trắc nghiệm (Dành cho Mode 1 & 2) -->
+    <div class="options-grid" id="optionsGrid">
+        <!-- Các nút đáp án sẽ tự động sinh bằng JS -->
+    </div>
+
+    <!-- Khu vực nói (Dành cho Mode 3) -->
+    <div class="speak-zone" id="speakZone">
+        <button class="mic-btn" id="micBtn" onclick="toggleListening()">
+            <i class="fa-solid fa-microphone"></i>
+        </button>
+        <div style="font-size: 14px; color: #636E72;">Nhấn micro và đọc to từ trên</div>
+    </div>
+
+    <!-- Dòng thông báo kết quả -->
+    <div class="feedback" id="feedbackText"></div>
+
+    <!-- Màn hình kết thúc game -->
+    <div class="game-over-screen" id="gameOverScreen">
+        <h2 id="gameOverTitle">Game Over! 😢</h2>
+        <p style="font-size: 18px; color: #636E72;">Bạn đã đạt được: <strong id="finalScore" style="color: var(--primary);">0</strong> điểm</p>
+        <button class="restart-btn" onclick="restartGame()"><i class="fa-solid fa-rotate-right"></i> Chơi Lại</button>
+    </div>
+</div>
+
+<script>
+    // Kho dữ liệu từ vựng
+    const vocabDatabase = [
+        { en: "Apple", vi: "Quả táo", category: "Trái cây" },
+        { en: "Banana", vi: "Quả chuối", category: "Trái cây" },
+        { en: "Cat", vi: "Con mèo", category: "Động vật" },
+        { en: "Dog", vi: "Con chó", category: "Động vật" },
+        { en: "Elephant", vi: "Con voi", category: "Động vật" },
+        { en: "Computer", vi: "Máy tính", category: "Công nghệ" },
+        { en: "Book", vi: "Quyển sách", category: "Học tập" },
+        { en: "Teacher", vi: "Giáo viên", category: "Nghề nghiệp" },
+        { en: "Doctor", vi: "Bác sĩ", category: "Nghề nghiệp" },
+        { en: "Water", vi: "Nước", category: "Đồ uống" },
+        { en: "Sun", vi: "Mặt trời", category: "Tự nhiên" },
+        { en: "Moon", vi: "Mặt trăng", category: "Tự nhiên" }
+    ];
+
+    let currentMode = 1; // 1: Dịch từ, 2: Nghe chọn, 3: Phát âm
+    let score = 0;
+    let lives = 3;
+    let currentQuestion = null;
+    let isListening = false;
+    let recognition = null;
+
+    // Khởi tạo Speech Recognition (Dành cho Mode 3)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+            isListening = true;
+            document.getElementById('micBtn').classList.add('listening');
+            setFeedback("Đang lắng nghe...", "var(--primary)");
+        };
+
+        recognition.onresult = (event) => {
+            const spokenText = event.results[0][0].transcript.toLowerCase().trim();
+            const targetText = currentQuestion.en.toLowerCase().trim();
+            
+            if (spokenText === targetText) {
+                handleCorrectAnswer();
+            } else {
+                handleWrongAnswer(`Bạn nói: "${spokenText}". Thử lại nhé!`);
+            }
+        };
+
+        recognition.onerror = () => {
+            setFeedback("Không nghe rõ, vui lòng thử lại!", "var(--danger)");
+            stopListeningState();
+        };
+
+        recognition.onend = () => {
+            stopListeningState();
+        };
+    }
+
+    function stopListeningState() {
+        isListening = false;
+        document.getElementById('micBtn').classList.remove('listening');
+    }
+
+    function toggleListening() {
+        if (!recognition) {
+            alert("Trình duyệt của bạn không hỗ trợ micro. Hãy thử dùng Google Chrome!");
+            return;
+        }
+        if (isListening) recognition.stop();
+        else recognition.start();
+    }
+
+    // Chuyển đổi Chế độ chơi
+    function switchMode(mode) {
+        currentMode = mode;
+        for (let i = 1; i <= 3; i++) {
+            document.getElementById(`btnMode${i}`).classList.toggle('active', i === mode);
+        }
+        nextQuestion();
+    }
+
+    // Tạo câu hỏi mới
+    function nextQuestion() {
+        setFeedback("", "");
+        
+        // Lấy ngẫu nhiên 1 từ vựng
+        const randomIndex = Math.floor(Math.random() * vocabDatabase.length);
+        currentQuestion = vocabDatabase[randomIndex];
+
+        document.getElementById('categoryHint').innerText = `Chủ đề: ${currentQuestion.category}`;
+
+        const optionsGrid = document.getElementById('optionsGrid');
+        const speakZone = document.getElementById('speakZone');
+        const promptText = document.getElementById('promptText');
+        const speakBtn = document.getElementById('speakBtn');
+
+        if (currentMode === 1) { // Mode 1: Dịch từ (Hiện từ Tiếng Anh -> Chọn tiếng Việt)
+            optionsGrid.style.display = 'grid';
+            speakZone.style.display = 'none';
+            speakBtn.style.display = 'inline-block';
+            promptText.innerText = currentQuestion.en;
+            generateOptions('vi', currentQuestion.vi);
+            playAudio(); // Phát âm tiếng Anh ngay khi hiện từ
+        } 
+        else if (currentMode === 2) { // Mode 2: Luyện nghe (Ẩn chữ -> Nghe -> Chọn tiếng Anh)
+            optionsGrid.style.display = 'grid';
+            speakZone.style.display = 'none';
+            speakBtn.style.display = 'inline-block';
+            promptText.innerText = "???";
+            generateOptions('en', currentQuestion.en);
+            playAudio();
+        } 
+        else if (currentMode === 3) { // Mode 3: Luyện đọc (Hiện từ -> Bấm mic nói)
+            optionsGrid.style.display = 'none';
+            speakZone.style.display = 'flex';
+            speakBtn.style.display = 'inline-block';
+            promptText.innerText = currentQuestion.en;
+        }
+    }
+
+    // Tạo danh sách đáp án ngẫu nhiên
+    function generateOptions(type, correctAnswer) {
+        const optionsGrid = document.getElementById('optionsGrid');
+        optionsGrid.innerHTML = '';
+
+        let answers = [correctAnswer];
+        while (answers.length < 4) {
+            const rand = vocabDatabase[Math.floor(Math.random() * vocabDatabase.length)][type];
+            if (!answers.includes(rand)) answers.push(rand);
+        }
+
+        // Trộn ngẫu nhiên đáp án
+        answers.sort(() => Math.random() - 0.5);
+
+        answers.forEach(ans => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = ans;
+            btn.onclick = () => checkOptionAnswer(ans, correctAnswer);
+            optionsGrid.appendChild(btn);
+        });
+    }
+
+    // Kiểm tra đáp án Trắc nghiệm
+    function checkOptionAnswer(selected, correct) {
+        if (selected === correct) {
+            handleCorrectAnswer();
+        } else {
+            handleWrongAnswer(`Sai rồi! Đáp án đúng là: ${correct}`);
+        }
+    }
+
+    // Xử lý khi trả lời ĐÚNG
+    function handleCorrectAnswer() {
+        score += 10;
+        document.getElementById('score').innerText = score;
+        setFeedback("🎉 Chính xác! +10 Điểm", "var(--success)");
+        setTimeout(nextQuestion, 1200);
+    }
+
+    // Xử lý khi trả lời SAI
+    function handleWrongAnswer(msg) {
+        lives--;
+        updateLivesDisplay();
+        setFeedback(msg, "var(--danger)");
+
+        if (lives <= 0) {
+            setTimeout(showGameOver, 1000);
+        } else {
+            setTimeout(nextQuestion, 1500);
+        }
+    }
+
+    function updateLivesDisplay() {
+        let hearts = "";
+        for (let i = 0; i < lives; i++) hearts += "❤️";
+        document.getElementById('lives').innerText = hearts || "💀";
+    }
+
+    function setFeedback(text, color) {
+        const fb = document.getElementById('feedbackText');
+        fb.innerText = text;
+        fb.style.color = color;
+    }
+
+    // Phát âm Tiếng Anh chuẩn bằng SpeechSynthesis API của trình duyệt
+    function playAudio() {
+        if (!currentQuestion) return;
+        window.speechSynthesis.cancel(); // Dừng âm thanh cũ nếu đang phát
+        const utterance = new SpeechSynthesisUtterance(currentQuestion.en);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9; // Tốc độ phát âm vừa phải
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function showGameOver() {
+        document.getElementById('gameOverScreen').style.display = 'flex';
+        document.getElementById('finalScore').innerText = score;
+    }
+
+    function restartGame() {
+        score = 0;
+        lives = 3;
+        document.getElementById('score').innerText = score;
+        updateLivesDisplay();
+        document.getElementById('gameOverScreen').style.display = 'none';
+        nextQuestion();
+    }
+
+    // Bắt đầu game khi tải trang
+    nextQuestion();
+</script>
+
+</body>
+</html>
